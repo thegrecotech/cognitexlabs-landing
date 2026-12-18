@@ -3,6 +3,13 @@ const whatsappPhone = '573244085802';
 const whatsappMessage = 'Hola, vengo desde la página web de Cognitex Labs. Me gustaría conversar sobre un proyecto.';
 const whatsappHref = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(whatsappMessage)}`;
 
+// Site key publico del widget de Cloudflare Turnstile de Cognitex Labs. Sin prefijo PUBLIC_ porque solo se lee
+// aqui, en el frontmatter (tiempo de build). El secret key solo lo usa src/pages/api/contact.ts en el servidor.
+const turnstileSiteKey = import.meta.env.TURNSTILE_SITE_KEY;
+
+const inputClass =
+  'mt-2 block w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-white placeholder:text-brand-gray/40 focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue transition-colors';
+
 const contactMethods = [
   {
     label: 'Email',
@@ -30,21 +37,71 @@ const contactMethods = [
     <div class="pointer-events-none absolute -top-20 -right-20 h-72 w-72 rounded-full bg-brand-purple/20 blur-2xl animate-float-slow"></div>
 
     <span class="text-xs font-semibold tracking-[0.2em] text-brand-blue">CONTÁCTANOS</span>
-    <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl text-white">¿Tienes un proyecto en mente?</h2>
+    <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl text-white">¿Tiene un proyecto en mente?</h2>
     <p class="mt-4 text-brand-gray/70 max-w-xl mx-auto">
-      Escríbenos a nuestro correo contándonos qué necesitas: el tipo de proyecto, tu idea o el problema que
-      quieres resolver. Te respondemos directamente a tu correo para agendar una llamada y conversar los
-      siguientes pasos.
+      Cuéntenos qué necesita: el tipo de proyecto, su idea o el problema que quiere resolver. Le respondemos
+      directamente a su correo para agendar una llamada y conversar los siguientes pasos.
     </p>
 
-    <div class="mt-8">
-      <a
-        href="mailto:support@cognitexlabs.net"
-        class="inline-flex items-center justify-center rounded-full bg-gradient-brand px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-purple/25 hover:opacity-90 transition-opacity"
-      >
-        Escríbenos a support@cognitexlabs.net
-      </a>
-    </div>
+    <form class="mt-10 mx-auto max-w-xl space-y-5 text-left" data-contact-form novalidate>
+      <div>
+        <label for="contact-name" class="block text-sm font-semibold text-white">Nombre</label>
+        <input
+          id="contact-name"
+          name="name"
+          type="text"
+          autocomplete="name"
+          required
+          maxlength="120"
+          class={inputClass}
+          placeholder="Su nombre"
+        />
+      </div>
+
+      <div>
+        <label for="contact-email" class="block text-sm font-semibold text-white">Correo</label>
+        <input
+          id="contact-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          maxlength="200"
+          class={inputClass}
+          placeholder="nombre@correo.com"
+        />
+      </div>
+
+      <div>
+        <label for="contact-message" class="block text-sm font-semibold text-white">Mensaje</label>
+        <textarea
+          id="contact-message"
+          name="message"
+          rows="4"
+          required
+          maxlength="4000"
+          class={inputClass}
+          placeholder="Cuéntenos sobre su proyecto, su idea o el problema que quiere resolver."
+        ></textarea>
+      </div>
+
+      {turnstileSiteKey && (
+        <div class="flex justify-center min-h-[65px]">
+          <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="dark" data-language="es"></div>
+        </div>
+      )}
+
+      <div class="flex flex-col items-center gap-3">
+        <button
+          type="submit"
+          data-contact-submit
+          class="inline-flex w-full sm:w-auto items-center justify-center rounded-full bg-gradient-brand px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-purple/25 hover:opacity-90 transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          Enviar mensaje
+        </button>
+        <p data-contact-status class="hidden text-center text-sm font-medium" role="status" aria-live="polite"></p>
+      </div>
+    </form>
 
     <div class="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
       {contactMethods.map((method) => (
@@ -73,3 +130,96 @@ const contactMethods = [
     </div>
   </div>
 </section>
+
+{turnstileSiteKey && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<script>
+  // Mismo patron que la landing de Treboly: el token de Turnstile se envia junto con el formulario a
+  // /api/contact (funcion serverless de Vercel), que lo verifica contra Cloudflare del lado del servidor antes
+  // de enviar el correo. Nunca se confia en que el cliente "diga" que paso el captcha.
+  interface TurnstileApi {
+    getResponse: () => string | undefined;
+    reset: () => void;
+  }
+
+  const MESSAGES = {
+    sending: 'Enviando...',
+    submit: 'Enviar mensaje',
+    success: '¡Listo! Recibimos su mensaje y le responderemos pronto.',
+    error: 'No pudimos enviar su mensaje. Intente de nuevo en unos minutos o escríbanos a support@cognitexlabs.net.',
+    captcha: 'Complete la verificación de seguridad para continuar.',
+    incomplete: 'Complete su nombre, correo y mensaje.',
+    invalidEmail: 'Ingrese un correo válido.',
+  };
+
+  const getTurnstile = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+
+  const form = document.querySelector('[data-contact-form]');
+  const statusLabel = document.querySelector('[data-contact-status]');
+  const submitButton = document.querySelector('[data-contact-submit]');
+
+  function showStatus(message: string, isError: boolean) {
+    if (!(statusLabel instanceof HTMLElement)) return;
+    statusLabel.textContent = message;
+    statusLabel.classList.toggle('hidden', !message);
+    statusLabel.classList.toggle('text-red-400', isError);
+    statusLabel.classList.toggle('text-brand-blue', !isError);
+  }
+
+  function setSending(isSending: boolean) {
+    if (!(submitButton instanceof HTMLButtonElement)) return;
+    submitButton.disabled = isSending;
+    submitButton.textContent = isSending ? MESSAGES.sending : MESSAGES.submit;
+  }
+
+  if (form instanceof HTMLFormElement) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const formData = new FormData(form);
+      const payload = {
+        name: String(formData.get('name') ?? '').trim(),
+        email: String(formData.get('email') ?? '').trim(),
+        message: String(formData.get('message') ?? '').trim(),
+        turnstileToken: getTurnstile()?.getResponse() ?? '',
+      };
+
+      if (!payload.name || !payload.email || !payload.message) {
+        showStatus(MESSAGES.incomplete, true);
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
+        showStatus(MESSAGES.invalidEmail, true);
+        return;
+      }
+
+      if (!payload.turnstileToken) {
+        showStatus(MESSAGES.captcha, true);
+        return;
+      }
+
+      setSending(true);
+      showStatus('', false);
+
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        form.reset();
+        showStatus(MESSAGES.success, false);
+      } catch {
+        showStatus(MESSAGES.error, true);
+      } finally {
+        // Los tokens de Turnstile son de un solo uso: siempre se pide uno nuevo tras cada intento.
+        getTurnstile()?.reset();
+        setSending(false);
+      }
+    });
+  }
+</script>

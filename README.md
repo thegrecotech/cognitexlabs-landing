@@ -41,3 +41,25 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## Formulario de contacto y captcha (Cloudflare Turnstile)
+
+La sección `#contacto` (`src/components/Contact.astro`) es un formulario (nombre, correo, mensaje) protegido con
+[Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/), con el mismo patrón de las landings de Treboly
+y Grecotech. Al enviar, el cliente hace un `fetch` a `/api/contact` (`src/pages/api/contact.ts`), la única ruta no
+estática del sitio: corre como función serverless de Vercel gracias a `@astrojs/vercel`. La función verifica el
+token contra la API `siteverify` de Cloudflare y, si es válido, envía el mensaje por correo con
+[Resend](https://resend.com) (con `reply_to` apuntando al correo de quien escribe).
+
+Variables (en local en `.env`, copiando `.env.example`; en producción en Vercel > Settings > Environment Variables):
+
+| Variable | Tipo en Vercel | Valor |
+| :-- | :-- | :-- |
+| `TURNSTILE_SITE_KEY` | Config | site key del widget Turnstile de Cognitex Labs |
+| `TURNSTILE_SECRET_KEY` | Secret | secret key del mismo widget |
+| `RESEND_API_KEY` | Secret | API key de Resend |
+| `CONTACT_TO_EMAIL` | Config | `support@cognitexlabs.net` |
+| `CONTACT_FROM_EMAIL` | Config | `Cognitex Labs <support@cognitexlabs.net>` |
+
+`TURNSTILE_SITE_KEY` se lee en tiempo de build: después de cambiarla hay que redeployar. En local se usan las claves
+de prueba de Cloudflare (site `1x00000000000000000000AA`, secret `1x0000000000000000000000000000000AA`).

@@ -1,0 +1,339 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import capturaTodos from '../assets/texmeter/todos.png';
+import capturaClaude from '../assets/texmeter/claude.png';
+import capturaMini from '../assets/texmeter/mini.png';
+
+// Para publicar una versión nueva: cambie la versión, el tamaño y el archivo en public/descargas/.
+const version = '1.0.0';
+const descargaMac = `/descargas/TexMeter-${version}-mac.dmg`;
+const pesoMac = '6 MB';
+
+const medidores = [
+  {
+    nombre: 'Contexto',
+    color: 'bg-emerald-400',
+    texto:
+      'Cuánto de la memoria de la conversación ya está ocupada. Cuando se llena, el agente resume y pierde detalle: verlo venir le permite cerrar la tarea o abrir una sesión nueva a tiempo.',
+  },
+  {
+    nombre: 'Límite de 5 horas',
+    color: 'bg-amber-400',
+    texto: 'Lo que lleva gastado de la ventana de uso actual y a qué hora se reinicia, para no quedarse sin agente a mitad de un cambio.',
+  },
+  {
+    nombre: 'Límite semanal',
+    color: 'bg-rose-400',
+    texto: 'El consumo de la semana y el día en que vuelve a cero, para repartir el trabajo pesado sin sorpresas el viernes.',
+  },
+];
+
+const agentes = [
+  { nombre: 'Claude Code', mide: 'Contexto, límite de 5 horas y semanal' },
+  { nombre: 'Codex', mide: 'Contexto, límite de 5 horas y semanal' },
+  { nombre: 'Gemini CLI', mide: 'Contexto y solicitudes del día (estimadas)' },
+  { nombre: 'GitHub Copilot CLI', mide: 'Créditos usados en el mes (estimados)' },
+  { nombre: 'OpenCode', mide: 'Tokens y costo de hoy, y costo del mes' },
+  { nombre: 'OpenClaw', mide: 'Contexto, costo de hoy y del mes' },
+];
+
+const funciones = [
+  { titulo: 'Todas sus sesiones', texto: 'Cada sesión abierta con su propio anillo de contexto. TexMeter destaca la que está trabajando.' },
+  { titulo: 'Varios agentes a la vez', texto: 'Un menú lateral con cada agente instalado y una vista «Todos» para compararlos de un vistazo.' },
+  { titulo: 'Modelo, esfuerzo y cuenta', texto: 'Qué modelo está usando, con qué nivel de razonamiento y con qué cuenta está conectado cada agente.' },
+  { titulo: 'Vista pequeña', texto: 'Los tres anillos en una ventana mínima que puede dejar siempre encima de las demás.' },
+  { titulo: 'Barra de menú y widget', texto: 'Puede vivir solo en la barra de menú, sin ícono en el Dock, o como un widget sobre el escritorio.' },
+  { titulo: 'Avisos a tiempo', texto: 'Una notificación cuando un límite pasa del 90 %, antes de que lo deje a mitad de camino.' },
+];
+
+const pasos = [
+  { titulo: 'Descargue e instale', texto: 'Abra el archivo .dmg y arrastre TexMeter a la carpeta Aplicaciones.' },
+  {
+    titulo: 'Ábralo la primera vez',
+    texto:
+      'macOS dirá que no puede verificar la app, porque todavía no está notarizada por Apple. Vaya a Ajustes del Sistema → Privacidad y seguridad y pulse «Abrir igualmente». Solo se hace una vez.',
+  },
+  {
+    titulo: 'Conecte Claude Code',
+    texto:
+      'Claude Code no guarda sus límites en el equipo. Pulse «Conectar» en TexMeter: instala un plugin pequeño que se los pasa. Los demás agentes no necesitan nada.',
+  },
+];
+
+const preguntas = [
+  { p: '¿De verdad es gratis?', r: 'Sí. Sin cuenta, sin prueba que se vence y sin anuncios. La hicimos para nuestro propio trabajo y la compartimos.' },
+  {
+    p: '¿Envía mis datos a alguna parte?',
+    r: 'No. TexMeter lee los archivos que cada agente ya guarda en su equipo y no se conecta a internet. Nunca abre contraseñas, claves ni tokens de ningún agente.',
+  },
+  {
+    p: '¿Por qué macOS me advierte al abrirla?',
+    r: 'Porque la app aún no está firmada y notarizada por Apple. Es un paso que estamos tramitando. Mientras tanto, se abre desde Ajustes del Sistema → Privacidad y seguridad → «Abrir igualmente».',
+  },
+  { p: '¿Hay versión para Windows?', r: 'Está en camino. Si quiere que le avisemos cuando esté lista, escríbanos desde el formulario de contacto.' },
+  {
+    p: '¿Es una app oficial de Anthropic, OpenAI o Google?',
+    r: 'No. TexMeter es un proyecto independiente de Cognitex Labs. Los nombres de los agentes son marcas de sus dueños y se usan solo para indicar con cuáles funciona.',
+  },
+];
+---
+
+<Layout
+  title="TexMeter — El medidor de uso para agentes de IA | Cognitex Labs"
+  description="App gratuita para Mac que muestra el contexto y los límites de 5 horas y semanal de Claude Code, Codex, Gemini CLI y otros agentes de IA, siempre a la vista."
+>
+  <Header />
+  <main>
+    <!-- Portada -->
+    <section class="relative overflow-hidden pt-36 pb-24 px-6">
+      <div class="pointer-events-none absolute inset-0 -z-10">
+        <div class="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-brand-blue/20 blur-2xl animate-float"></div>
+        <div class="absolute top-1/3 -right-24 h-80 w-80 rounded-full bg-brand-purple/25 blur-2xl animate-float-slow"></div>
+      </div>
+
+      <div class="mx-auto max-w-6xl grid lg:grid-cols-[1.1fr_0.9fr] gap-14 items-center">
+        <div>
+          <span class="animate-enter inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-semibold tracking-[0.2em] text-brand-blue">
+            NUEVO · GRATIS
+          </span>
+          <h1 style="--delay: 150ms" class="animate-enter mt-6 font-display font-black text-4xl sm:text-5xl leading-[1.1] text-white">
+            Tex<span class="text-gradient">Meter</span>
+          </h1>
+          <p style="--delay: 250ms" class="animate-enter mt-5 text-2xl sm:text-3xl font-semibold text-white leading-snug">
+            Vea cuánto le queda a su agente de IA antes de que se le acabe.
+          </p>
+          <p style="--delay: 350ms" class="animate-enter mt-5 text-lg text-brand-gray/80 max-w-xl">
+            El contexto, el límite de 5 horas y el semanal de Claude Code, Codex y otros agentes, en una ventana pequeña
+            que siempre tiene a la vista.
+          </p>
+
+          <div style="--delay: 450ms" class="animate-enter mt-9 flex flex-col sm:flex-row gap-4">
+            <a
+              href={descargaMac}
+              download
+              class="inline-flex items-center justify-center gap-3 rounded-full bg-gradient-brand px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-purple/25 hover:opacity-90 transition-opacity"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M16.37 12.62c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.23 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.38.81 1.4-.02 2.28-1.27 3.13-2.52.99-1.45 1.39-2.85 1.42-2.92-.03-.01-2.72-1.04-2.75-4.14zM13.8 4.98c.71-.86 1.19-2.06 1.06-3.25-1.02.04-2.26.68-3 1.54-.66.76-1.23 1.98-1.08 3.15 1.14.09 2.3-.58 3.02-1.44z" />
+              </svg>
+              Descargar para Mac
+            </a>
+            <span
+              aria-disabled="true"
+              class="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-7 py-3.5 text-sm font-semibold text-brand-gray/60 cursor-default"
+            >
+              Windows · próximamente
+            </span>
+          </div>
+          <p style="--delay: 500ms" class="animate-enter mt-4 text-xs text-brand-gray/50">
+            Versión {version} · {pesoMac} · macOS 11 o superior · chips Apple e Intel
+          </p>
+        </div>
+
+        <div style="--delay: 300ms" class="animate-enter relative mx-auto w-full max-w-sm">
+          <div class="absolute -inset-6 rounded-[2.5rem] bg-gradient-brand opacity-25 blur-2xl"></div>
+          <Image
+            src={capturaClaude}
+            alt="TexMeter mostrando el contexto, el límite de 5 horas y el semanal de Claude Code, con tres sesiones abiertas"
+            class="relative w-full h-auto rounded-2xl shadow-2xl shadow-black/50"
+            widths={[384, 768]}
+            sizes="(min-width: 1024px) 384px, 90vw"
+            loading="eager"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- La historia -->
+    <section class="px-6 py-24 bg-slate-50">
+      <article class="reveal mx-auto max-w-3xl text-slate-700">
+        <span class="text-xs font-semibold tracking-[0.2em] text-brand-purple">POR QUÉ LA HICIMOS</span>
+        <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl text-brand-navy">Trabajar con IA sin mirar el tanque</h2>
+        <div class="mt-8 space-y-5 text-lg leading-relaxed">
+          <p>
+            En Cognitex Labs programamos todos los días con agentes de IA. Y nos pasaba lo mismo una y otra vez: el
+            agente iba en la mitad de un cambio grande cuando se le llenaba el contexto o se le acababa el límite de
+            uso. La información estaba ahí, pero escondida detrás de un comando que nadie se acuerda de escribir.
+          </p>
+          <p>
+            Así nació TexMeter: un medidor que lee lo que cada agente ya guarda en su computador y lo muestra en tres
+            anillos de colores, como el tablero de un carro. Verde cuando va bien, amarillo cuando conviene cerrar la
+            tarea y rojo cuando es momento de parar.
+          </p>
+          <p>
+            Empezó como una herramienta interna para Claude Code. Hoy funciona con seis agentes, y decidimos
+            regalarla: si a usted también le sirve, es suya.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Los tres medidores -->
+    <section class="px-6 py-24">
+      <div class="mx-auto max-w-6xl">
+        <div class="reveal text-center max-w-2xl mx-auto">
+          <span class="text-xs font-semibold tracking-[0.2em] text-brand-blue">LO QUE MIDE</span>
+          <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl text-white">Tres números que importan</h2>
+        </div>
+        <div class="mt-14 grid grid-cols-1 md:grid-cols-3 gap-6">
+          {medidores.map((m, i) => (
+            <div style={`--delay: ${i * 120}ms`} class="reveal rounded-2xl border border-white/10 bg-brand-navy-light p-8">
+              <span class={`block h-3 w-3 rounded-full ${m.color}`}></span>
+              <h3 class="mt-5 font-display font-bold text-xl text-white">{m.nombre}</h3>
+              <p class="mt-3 text-brand-gray/75 leading-relaxed">{m.texto}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Agentes -->
+    <section class="px-6 py-24 bg-slate-50">
+      <div class="mx-auto max-w-6xl grid lg:grid-cols-2 gap-14 items-center">
+        <div class="reveal">
+          <span class="text-xs font-semibold tracking-[0.2em] text-brand-purple">SEIS AGENTES</span>
+          <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl text-brand-navy">Todos sus agentes en un solo lugar</h2>
+          <p class="mt-4 text-slate-600">
+            TexMeter detecta solo los agentes instalados en su equipo. Si trabaja con varios a la vez, la vista «Todos»
+            los pone uno al lado del otro.
+          </p>
+          <ul class="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+            {agentes.map((a) => (
+              <li class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 px-6 py-4">
+                <span class="font-semibold text-brand-navy">{a.nombre}</span>
+                <span class="text-sm text-slate-500">{a.mide}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="reveal relative mx-auto w-full max-w-sm">
+          <Image
+            src={capturaTodos}
+            alt="Vista «Todos» de TexMeter con Claude Code y Codex lado a lado"
+            class="w-full h-auto rounded-2xl shadow-2xl shadow-brand-navy/30"
+            widths={[384, 768]}
+            sizes="(min-width: 1024px) 384px, 90vw"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Funciones -->
+    <section class="px-6 py-24">
+      <div class="mx-auto max-w-6xl">
+        <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-14 items-center">
+          <div class="reveal relative mx-auto w-full max-w-[16rem]">
+            <div class="absolute -inset-6 rounded-[2.5rem] bg-gradient-brand opacity-20 blur-2xl"></div>
+            <Image
+              src={capturaMini}
+              alt="Vista pequeña de TexMeter con los tres anillos"
+              class="relative w-full h-auto rounded-2xl shadow-2xl shadow-black/50"
+              widths={[256, 512]}
+              sizes="256px"
+            />
+          </div>
+          <div>
+            <div class="reveal">
+              <span class="text-xs font-semibold tracking-[0.2em] text-brand-blue">PENSADA PARA ESTORBAR POCO</span>
+              <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl text-white">Siempre a la vista, nunca en el medio</h2>
+            </div>
+            <div class="mt-10 grid sm:grid-cols-2 gap-x-8 gap-y-8">
+              {funciones.map((f, i) => (
+                <div style={`--delay: ${i * 80}ms`} class="reveal">
+                  <h3 class="font-semibold text-white">{f.titulo}</h3>
+                  <p class="mt-2 text-sm text-brand-gray/70 leading-relaxed">{f.texto}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacidad -->
+    <section class="px-6 pb-24">
+      <div class="reveal mx-auto max-w-4xl rounded-3xl border border-white/10 bg-brand-navy-light p-10 sm:p-12">
+        <span class="text-xs font-semibold tracking-[0.2em] text-brand-blue">PRIVACIDAD</span>
+        <h2 class="mt-3 font-display font-bold text-2xl sm:text-3xl text-white">Sus datos no salen de su computador</h2>
+        <ul class="mt-6 grid sm:grid-cols-3 gap-6 text-sm text-brand-gray/80">
+          <li><strong class="block text-white">Solo lectura</strong>Lee los archivos que cada agente ya guarda. No cambia nada.</li>
+          <li><strong class="block text-white">Sin credenciales</strong>Nunca abre contraseñas, claves ni tokens de ningún agente.</li>
+          <li><strong class="block text-white">Sin internet</strong>No envía datos a ninguna parte ni tiene rastreadores.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Instalación -->
+    <section class="px-6 py-24 bg-slate-50">
+      <div class="mx-auto max-w-6xl">
+        <div class="reveal text-center max-w-2xl mx-auto">
+          <span class="text-xs font-semibold tracking-[0.2em] text-brand-purple">EN TRES PASOS</span>
+          <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl text-brand-navy">Listo en un minuto</h2>
+        </div>
+        <ol class="mt-14 grid md:grid-cols-3 gap-6">
+          {pasos.map((paso, i) => (
+            <li style={`--delay: ${i * 120}ms`} class="reveal relative rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+              <span class="font-display font-black text-3xl text-gradient">{i + 1}</span>
+              <h3 class="mt-3 font-semibold text-lg text-brand-navy">{paso.titulo}</h3>
+              <p class="mt-2 text-slate-600 leading-relaxed">{paso.texto}</p>
+            </li>
+          ))}
+        </ol>
+        <div class="reveal mt-12 text-center">
+          <a
+            href={descargaMac}
+            download
+            class="inline-flex items-center justify-center rounded-full bg-gradient-brand px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-brand-purple/25 hover:opacity-90 transition-opacity"
+          >
+            Descargar TexMeter para Mac · {pesoMac}
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Preguntas -->
+    <section class="px-6 py-24">
+      <div class="mx-auto max-w-3xl">
+        <h2 class="reveal font-display font-bold text-3xl text-white text-center">Preguntas frecuentes</h2>
+        <div class="mt-10 space-y-3">
+          {preguntas.map((q) => (
+            <details class="reveal group rounded-2xl border border-white/10 bg-brand-navy-light px-6 py-5">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-white">
+                {q.p}
+                <span class="text-brand-blue transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p class="mt-3 text-brand-gray/75 leading-relaxed">{q.r}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Cierre -->
+    <section class="px-6 pb-28">
+      <div class="reveal mx-auto max-w-4xl rounded-3xl bg-gradient-brand p-[1px]">
+        <div class="rounded-3xl bg-brand-navy px-8 py-14 text-center">
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">¿Su equipo necesita una herramienta a la medida?</h2>
+          <p class="mt-4 text-brand-gray/75 max-w-xl mx-auto">
+            TexMeter es una muestra de lo que hacemos: software útil, pensado para el trabajo diario. Cuéntenos qué
+            necesita y lo construimos con usted.
+          </p>
+          <a
+            href="/#contacto"
+            class="mt-8 inline-flex items-center justify-center rounded-full bg-white px-7 py-3 text-sm font-semibold text-brand-navy hover:bg-brand-gray transition-colors"
+          >
+            Hablemos
+          </a>
+        </div>
+      </div>
+      <p class="mt-10 text-center text-xs text-brand-gray/40 max-w-2xl mx-auto">
+        Claude es una marca de Anthropic; Codex, de OpenAI; Gemini, de Google; GitHub Copilot, de GitHub. TexMeter es un
+        proyecto independiente de Cognitex Labs, sin relación con esas empresas.
+      </p>
+    </section>
+  </main>
+  <Footer />
+</Layout>
