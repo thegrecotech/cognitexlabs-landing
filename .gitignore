@@ -23,3 +23,6 @@ bun-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Vercel build output
+.vercel/
