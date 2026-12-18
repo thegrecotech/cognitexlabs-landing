@@ -2,10 +2,11 @@
 import Logo from './Logo.astro';
 
 const navLinks = [
-  { href: '#servicios', label: 'Servicios' },
-  { href: '#productos', label: 'Productos' },
-  { href: '#nosotros', label: 'Nosotros' },
-  { href: '#contacto', label: 'Contacto' },
+  { href: '/#servicios', label: 'Servicios' },
+  { href: '/#productos', label: 'Productos' },
+  { href: '/texmeter', label: 'TexMeter', nuevo: true },
+  { href: '/#nosotros', label: 'Nosotros' },
+  { href: '/#contacto', label: 'Contacto' },
 ];
 ---
 
@@ -17,16 +18,19 @@ const navLinks = [
       {navLinks.map((link) => (
         <a
           href={link.href}
-          class="text-sm font-medium text-brand-gray/80 hover:text-white transition-colors"
+          class="inline-flex items-center gap-2 text-sm font-medium text-brand-gray/80 hover:text-white transition-colors"
         >
           {link.label}
+          {link.nuevo && (
+            <span class="rounded-full bg-brand-blue/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-blue">Gratis</span>
+          )}
         </a>
       ))}
     </nav>
 
     <div class="hidden md:block">
       <a
-        href="#contacto"
+        href="/#contacto"
         class="inline-flex items-center rounded-full bg-gradient-brand px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-brand-purple/20 hover:opacity-90 transition-opacity"
       >
         Hablemos
@@ -56,7 +60,7 @@ const navLinks = [
       </a>
     ))}
     <a
-      href="#contacto"
+      href="/#contacto"
       class="inline-flex items-center justify-center rounded-full bg-gradient-brand px-5 py-2 text-sm font-semibold text-white"
     >
       Hablemos
